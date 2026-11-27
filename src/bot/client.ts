@@ -10,7 +10,7 @@ import {
 } from 'discord.js';
 import { EmployeeRole, EmployeeStatus } from '@prisma/client';
 import { env } from '../config/env';
-import { COMPANY_RANKS, findRankByName } from '../constants/ranks';
+import { COMPANY_RANKS, findRankByLevel, findRankByName } from '../constants/ranks';
 import { prisma } from '../db/prisma';
 import { syncDiscordNickname } from '../services/discordRankSync';
 import { generateAuthToken, generateEmployeeCode } from '../utils/crypto';
@@ -372,54 +372,45 @@ async function handleShortRankMessage(message: Message) {
   if (!targetUser) return;
 
   const content = message.content || '';
-  const matchedRank = COMPANY_RANKS.find((r) => content.includes(r.name));
-  if (!matchedRank) return;
+  const explicitRank = COMPANY_RANKS.find((r) => content.includes(r.name));
+  const isPromoteCommand = /(?:^|\s)승진(?:\s|$|:|：)/.test(content);
 
-  const rankInfo = findRankByName(matchedRank.name);
-  if (!rankInfo) return;
+  if (!explicitRank && !isPromoteCommand) return;
 
-  const reasonMatch = content.match(/(?:이유|사유)\s*[:：]\s*(.+)$/i);
-  const reason = reasonMatch?.[1]?.trim() || '직급 변경';
-
-  let dbUpdatedName: string | null = null;
+  let targetEmp: { name: string; position: string } | null = null;
   try {
-    const targetEmp = await prisma.employee.findUnique({
+    targetEmp = await prisma.employee.findUnique({
       where: { discordId: targetUser.id },
+      select: { name: true, position: true },
     });
-    if (targetEmp) {
-      const updated = await prisma.employee.update({
-        where: { id: targetEmp.id },
-        data: { position: rankInfo.name },
-      });
-      dbUpdatedName = updated.name;
-    }
   } catch (dbErr) {
-    console.error('⚠️ DB 직급 동기화 중 오류 (닉네임 변경은 계속 진행):', dbErr);
+    console.error('⚠️ 직원 조회 중 오류 (닉네임 변경은 계속 진행):', dbErr);
   }
+
+  let nextRank = explicitRank ? findRankByName(explicitRank.name) : null;
+  if (!nextRank && isPromoteCommand) {
+    const currentRank = targetEmp ? findRankByName(targetEmp.position) : null;
+    const nextLevel = currentRank ? Math.min(currentRank.level + 1, COMPANY_RANKS.length) : 2;
+    nextRank = findRankByLevel(nextLevel);
+  }
+
+  if (!nextRank) return;
 
   const guildId = env.DISCORD_GUILD_ID || message.guild.id;
   const syncResult = await syncDiscordNickname({
     client: message.client,
     guildId,
     discordUserId: targetUser.id,
-    newRankName: rankInfo.name,
-    fallbackName: dbUpdatedName ?? targetUser.username,
+    newRankName: nextRank.name,
+    fallbackName: targetEmp?.name ?? targetUser.username,
   });
 
   if (!syncResult.ok) {
-    await message.reply(
-      `❌ **${targetUser.username}** 님의 디스코드 닉네임 변경에 실패했습니다.\n` +
-        `- 목표 직급: **${rankInfo.name}**\n` +
-        `- 오류: \`${syncResult.error}\``
-    );
+    await message.reply(`❌ 이름 변경 실패: \`${syncResult.error}\``);
     return;
   }
 
-  await message.reply(
-    `✅ **${dbUpdatedName ?? targetUser.username}** 님 → **${rankInfo.name}** (Lv.${rankInfo.level}) 반영 완료\n` +
-      `- 변경된 닉네임: \`${syncResult.nickname}\`\n` +
-      `- 이유: ${reason}`
-  );
+  await message.reply(`✅ **${syncResult.nickname}** (으)로 변경 완료`);
 }
 
 export async function startDiscordBot(): Promise<void> {
