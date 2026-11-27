@@ -1,10 +1,29 @@
-import { REST, Routes } from 'discord.js';
+import { REST, Routes, SlashCommandBuilder } from 'discord.js';
 import { env } from '../config/env';
 import { slashCommands } from './commands';
 
+const promoteCommand = new SlashCommandBuilder()
+  .setName('승진')
+  .setDescription('대상 유저의 디스코드 이름(직급 표기)만 변경합니다.')
+  .addUserOption((opt) =>
+    opt.setName('유저').setDescription('대상 유저').setRequired(true)
+  )
+  .addStringOption((opt) =>
+    opt
+      .setName('직급')
+      .setDescription('지정할 직급 (비우면 한 단계 승진)')
+      .setRequired(false)
+  );
+
 export async function registerDiscordCommands(): Promise<void> {
   const rest = new REST({ version: '10' }).setToken(env.DISCORD_BOT_TOKEN);
-  const body = slashCommands.map((cmd) => cmd.toJSON());
+
+  const hasPromoteAlready = slashCommands.some((cmd) => cmd.name === '승진');
+  const mergedCommands = hasPromoteAlready
+    ? slashCommands
+    : [...slashCommands, promoteCommand];
+
+  const body = mergedCommands.map((cmd) => cmd.toJSON());
 
   if (env.DISCORD_GUILD_ID) {
     await rest.put(Routes.applicationGuildCommands(env.DISCORD_CLIENT_ID, env.DISCORD_GUILD_ID), {
