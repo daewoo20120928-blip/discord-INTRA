@@ -365,17 +365,18 @@ async function handleApproveEmployee(interaction: ChatInputCommandInteraction) {
   });
 }
 
-async function handleShortRankMessage(message: Message) {
-  if (message.author.bot || !message.guild) return;
+async function handlePromoteSlash(interaction: ChatInputCommandInteraction) {
+  const guildId = env.DISCORD_GUILD_ID || interaction.guildId;
+  if (!guildId) {
+    await interaction.reply({
+      flags: MessageFlags.Ephemeral,
+      content: '❌ 서버 정보를 찾을 수 없습니다.',
+    });
+    return;
+  }
 
-  const targetUser = message.mentions.users.first();
-  if (!targetUser) return;
-
-  const content = message.content || '';
-  const explicitRank = COMPANY_RANKS.find((r) => content.includes(r.name));
-  const isPromoteCommand = /(?:^|\s)승진(?:\s|$|:|：)/.test(content);
-
-  if (!explicitRank && !isPromoteCommand) return;
+  const targetUser = interaction.options.getUser('유저', true);
+  const rawRank = interaction.options.getString('직급')?.trim() || null;
 
   let targetEmp: { name: string; position: string } | null = null;
   try {
@@ -387,18 +388,23 @@ async function handleShortRankMessage(message: Message) {
     console.error('⚠️ 직원 조회 중 오류 (닉네임 변경은 계속 진행):', dbErr);
   }
 
-  let nextRank = explicitRank ? findRankByName(explicitRank.name) : null;
-  if (!nextRank && isPromoteCommand) {
+  let nextRank = rawRank ? findRankByName(rawRank) : null;
+  if (!nextRank) {
     const currentRank = targetEmp ? findRankByName(targetEmp.position) : null;
     const nextLevel = currentRank ? Math.min(currentRank.level + 1, COMPANY_RANKS.length) : 2;
     nextRank = findRankByLevel(nextLevel);
   }
 
-  if (!nextRank) return;
+  if (!nextRank) {
+    await interaction.reply({
+      flags: MessageFlags.Ephemeral,
+      content: '❌ 유효한 직급을 찾을 수 없습니다.',
+    });
+    return;
+  }
 
-  const guildId = env.DISCORD_GUILD_ID || message.guild.id;
   const syncResult = await syncDiscordNickname({
-    client: message.client,
+    client: interaction.client,
     guildId,
     discordUserId: targetUser.id,
     newRankName: nextRank.name,
@@ -406,11 +412,20 @@ async function handleShortRankMessage(message: Message) {
   });
 
   if (!syncResult.ok) {
-    await message.reply(`❌ 이름 변경 실패: \`${syncResult.error}\``);
+    await interaction.reply({
+      flags: MessageFlags.Ephemeral,
+      content: `❌ 이름 변경 실패: \`${syncResult.error}\``,
+    });
     return;
   }
 
-  await message.reply(`✅ **${syncResult.nickname}** (으)로 변경 완료`);
+  await interaction.reply({
+    content: `✅ **${syncResult.nickname}** (으)로 변경 완료`,
+  });
+}
+
+async function handleShortRankMessage(_message: Message) {
+  // 슬래시 커맨드(/승진)로 전환됨
 }
 
 export async function startDiscordBot(): Promise<void> {
@@ -420,14 +435,6 @@ export async function startDiscordBot(): Promise<void> {
       await registerDiscordCommands();
     } catch (err) {
       console.error('⚠️ 슬래시 커맨드 자동 동기화 실패 (봇 동작은 유지됩니다):', err);
-    }
-  });
-
-  discordClient.on(Events.MessageCreate, async (message) => {
-    try {
-      await handleShortRankMessage(message);
-    } catch (err) {
-      console.error('❌ 짧은 문장 직급 명령 처리 중 오류:', err);
     }
   });
 
@@ -453,6 +460,9 @@ export async function startDiscordBot(): Promise<void> {
           break;
         case '직원승인':
           await handleApproveEmployee(interaction);
+          break;
+        case '승진':
+          await handlePromoteSlash(interaction);
           break;
         default:
           await interaction.reply({
