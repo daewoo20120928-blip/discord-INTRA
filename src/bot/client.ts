@@ -4,12 +4,13 @@ import {
   EmbedBuilder,
   Events,
   GatewayIntentBits,
+  Message,
   MessageFlags,
   PermissionFlagsBits,
 } from 'discord.js';
 import { EmployeeRole, EmployeeStatus } from '@prisma/client';
 import { env } from '../config/env';
-import { findRankByName } from '../constants/ranks';
+import { COMPANY_RANKS, findRankByName } from '../constants/ranks';
 import { prisma } from '../db/prisma';
 import { syncDiscordNickname } from '../services/discordRankSync';
 import { generateAuthToken, generateEmployeeCode } from '../utils/crypto';
@@ -38,21 +39,6 @@ const STATUS_LABELS: Record<EmployeeStatus, string> = {
   ACTIVE: '활성(재직)',
   INACTIVE: '비활성',
 };
-
-const RANK_KEYWORDS = [
-  '인턴',
-  '대리',
-  '주임',
-  '과장',
-  '차장',
-  '부장',
-  '이사',
-  '상무',
-  '전무',
-  '부사장',
-  '부회장',
-  '회장',
-] as const;
 
 async function handleRegister(interaction: ChatInputCommandInteraction) {
   const name = interaction.options.getString('이름', true).trim();
@@ -379,46 +365,120 @@ async function handleApproveEmployee(interaction: ChatInputCommandInteraction) {
   });
 }
 
-async function handleShortRankMessage(message: any) {
-  if (message.author?.bot || !message.guild) return;
+async function handleShortRankMessage(message: Message) {
+  if (message.author.bot || !message.guild) return;
 
-  const targetUser = message.mentions?.users?.first();
+  const targetUser = message.mentions.users.first();
   if (!targetUser) return;
 
-  const content = String(message.content || '');
-  const matchedKeyword = RANK_KEYWORDS.find((rankName) => {
-    const regex = new RegExp(`(^|\\s|@\\S+\\s*)${rankName}(?:\\s|으로|로|직급|계급|$)`);
-    return regex.test(content);
-  });
-  if (!matchedKeyword) return;
+  const content = message.content || '';
+  const matchedRank = COMPANY_RANKS.find((r) => content.includes(r.name));
+  if (!matchedRank) return;
 
-  const callerEmp = await prisma.employee.findUnique({
-    where: { discordId: message.author.id },
-  });
-  const isDiscordAdmin = Boolean(
-    message.member?.permissions?.has(PermissionFlagsBits.Administrator) ||
-      message.member?.permissions?.has(PermissionFlagsBits.ManageGuild)
-  );
-  const isHighRank =
-    callerEmp &&
-    callerEmp.status === 'ACTIVE' &&
-    (callerEmp.role === 'ADMIN' || callerEmp.role === 'EXECUTIVE');
-
-  if (!isDiscordAdmin && !isHighRank) {
-    await message.reply('⛔ 직급 변경은 서버 관리자 또는 고위직만 실행할 수 있습니다.');
-    return;
-  }
-
-  const rankInfo = findRankByName(matchedKeyword);
+  const rankInfo = findRankByName(matchedRank.name);
   if (!rankInfo) return;
 
-  const targetEmp = await prisma.employee.findUnique({
-    where: { discordId: targetUser.id },
+  const reasonMatch = content.match(/(?:이유|사유)\s*[:：]\s*(.+)$/i);
+  const reason = reasonMatch?.[1]?.trim() || '직급 변경';
+
+  let dbUpdatedName: string | null = null;
+  try {
+    const targetEmp = await prisma.employee.findUnique({
+      where: { discordId: targetUser.id },
+    });
+    if (targetEmp) {
+      const updated = await prisma.employee.update({
+        where: { id: targetEmp.id },
+        data: { position: rankInfo.name },
+      });
+      dbUpdatedName = updated.name;
+    }
+  } catch (dbErr) {
+    console.error('⚠️ DB 직급 동기화 중 오류 (닉네임 변경은 계속 진행):', dbErr);
+  }
+
+  const guildId = env.DISCORD_GUILD_ID || message.guild.id;
+  const syncResult = await syncDiscordNickname({
+    client: message.client,
+    guildId,
+    discordUserId: targetUser.id,
+    newRankName: rankInfo.name,
+    fallbackName: dbUpdatedName ?? targetUser.username,
   });
-  if (!targetEmp) {
-    await message.reply(`<@${targetUser.id}> 님은 아직 \`/직원등록\`이 되어 있지 않습니다.`);
+
+  if (!syncResult.ok) {
+    await message.reply(
+      `❌ **${targetUser.username}** 님의 디스코드 닉네임 변경에 실패했습니다.\n` +
+        `- 목표 직급: **${rankInfo.name}**\n` +
+        `- 오류: \`${syncResult.error}\``
+    );
     return;
   }
 
-  const reasonMatch = content.match(/(?:이유|사유)\s*[:：]\s*(.+)$/i);
-  const reason = reasonMatch?.[1]?.trim() || '관리자 직
+  await message.reply(
+    `✅ **${dbUpdatedName ?? targetUser.username}** 님 → **${rankInfo.name}** (Lv.${rankInfo.level}) 반영 완료\n` +
+      `- 변경된 닉네임: \`${syncResult.nickname}\`\n` +
+      `- 이유: ${reason}`
+  );
+}
+
+export async function startDiscordBot(): Promise<void> {
+  discordClient.once(Events.ClientReady, async (readyClient) => {
+    console.log(`🤖 [Discord Bot] 로그인 완료: ${readyClient.user.tag}`);
+    try {
+      await registerDiscordCommands();
+    } catch (err) {
+      console.error('⚠️ 슬래시 커맨드 자동 동기화 실패 (봇 동작은 유지됩니다):', err);
+    }
+  });
+
+  discordClient.on(Events.MessageCreate, async (message) => {
+    try {
+      await handleShortRankMessage(message);
+    } catch (err) {
+      console.error('❌ 짧은 문장 직급 명령 처리 중 오류:', err);
+    }
+  });
+
+  discordClient.on(Events.InteractionCreate, async (interaction) => {
+    if (!interaction.isChatInputCommand()) return;
+
+    try {
+      switch (interaction.commandName) {
+        case '직원등록':
+          await handleRegister(interaction);
+          break;
+        case '내정보':
+          await handleMyInfo(interaction);
+          break;
+        case '토큰재발급':
+          await handleReissueToken(interaction);
+          break;
+        case '출근':
+          await handleClockIn(interaction);
+          break;
+        case '퇴근':
+          await handleClockOut(interaction);
+          break;
+        case '직원승인':
+          await handleApproveEmployee(interaction);
+          break;
+        default:
+          await interaction.reply({
+            flags: MessageFlags.Ephemeral,
+            content: '알 수 없는 명령어입니다.',
+          });
+      }
+    } catch (error) {
+      console.error(`❌ 커맨드(${interaction.commandName}) 처리 중 오류:`, error);
+      const msg = '명령어 처리 중 서버 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+      if (interaction.replied || interaction.deferred) {
+        await interaction.followUp({ content: msg, flags: MessageFlags.Ephemeral });
+      } else {
+        await interaction.reply({ content: msg, flags: MessageFlags.Ephemeral });
+      }
+    }
+  });
+
+  await discordClient.login(env.DISCORD_BOT_TOKEN);
+}
