@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EmployeeRole {
+  STAFF
+  MANAGER
+  EXECUTIVE
+  ADMIN
+}
+
+enum EmployeeStatus {
+  PENDING
+  ACTIVE
+  INACTIVE
+}
+
+enum AttendanceStatus {
+  CLOCKED_IN
+  CLOCKED_OUT
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Employee {
+  id                 String            @id @default(cuid())
+  employeeCode       String            @unique
+  discordId          String            @unique
+  discordUsername    String
+  avatarUrl          String?
+  name               String
+  position           String
+  role               EmployeeRole      @default(STAFF)
+  status             EmployeeStatus    @default(PENDING)
+  authToken          String            @unique
+  lastLoginAt        DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  attendanceLogs     AttendanceLog[]
+  submittedApprovals ApprovalRequest[] @relation("ApprovalRequester")
+  reviewedApprovals  ApprovalRequest[] @relation("ApprovalApprover")
+
+  @@index([status])
+  @@index([role])
+}
+
+model AttendanceLog {
+  id         String           @id @default(cuid())
+  employeeId String
+  employee   Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  workDate   String
+  clockInAt  DateTime
+  clockOutAt DateTime?
+  status     AttendanceStatus @default(CLOCKED_IN)
+  streamUrl  String?
+  revenue    BigInt           @default(0)
+  memo       String?
+  proofImage String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@index([employeeId, workDate])
+  @@index([workDate])
+  @@index([status])
+}
+
+model ApprovalRequest {
+  id            String         @id @default(cuid())
+  requesterId   String
+  requester     Employee       @relation("ApprovalRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  approverId    String?
+  approver      Employee?      @relation("ApprovalApprover", fields: [approverId], references: [id], onDelete: SetNull)
+  category      String
+  title         String
+  amount        BigInt         @default(0)
+  referenceUrl  String?
+  content       String
+  status        ApprovalStatus @default(PENDING)
+  reviewComment String?
+  reviewedAt    DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([status])
+  @@index([requesterId])
+}
+
+model SystemSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
