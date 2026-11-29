@@ -34,7 +34,15 @@ export function serializePublicEmployee(emp: Employee) {
   };
 }
 
+<<<<<<< HEAD
 export function serializeAttendanceLog(log: AttendanceLog & { employee?: Employee }) {
+=======
+export function serializeAttendanceLog(
+  log: AttendanceLog & {
+    employee?: Employee;
+  }
+) {
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   return {
     id: log.id,
     employeeId: log.employeeId,
@@ -45,7 +53,10 @@ export function serializeAttendanceLog(log: AttendanceLog & { employee?: Employe
     streamUrl: log.streamUrl,
     revenue: Number(log.revenue),
     memo: log.memo,
+<<<<<<< HEAD
     hasProofImage: Boolean(log.proofImage),
+=======
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
     createdAt: log.createdAt,
     updatedAt: log.updatedAt,
     ...(log.employee ? { employee: serializePublicEmployee(log.employee) } : {}),
@@ -59,8 +70,12 @@ export function isValidHttpUrl(value: string): boolean {
   } catch {
     return false;
   }
+<<<<<<< HEAD
 }
 
 export function isValidProofImageDataUrl(value: string): boolean {
   return /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(value) && value.length <= 4_500_000;
 }
+=======
+}
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b

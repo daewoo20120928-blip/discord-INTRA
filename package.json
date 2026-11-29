@@ -1,7 +1,12 @@
 {
   "name": "discord-intranet-system",
+<<<<<<< HEAD
   "version": "2.0.0",
   "description": "Discord Bot + Toss-style Intranet + Attendance Proof + Ranks & Audit Logs",
+=======
+  "version": "1.0.0",
+  "description": "Discord Bot + Intranet Auth + Attendance + Revenue & Executive Dashboard",
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
@@ -10,7 +15,11 @@
     "start:web": "RUN_MODE=web node dist/index.js",
     "start:bot": "RUN_MODE=bot node dist/index.js",
     "db:push": "npx prisma db push",
+<<<<<<< HEAD
     "db:reset": "npx prisma db push --force-reset",
+=======
+    "db:generate": "npx prisma generate",
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
     "deploy:commands": "tsx src/bot/register.ts"
   },
   "engines": {
@@ -37,4 +46,8 @@
     "tsx": "^4.19.2",
     "typescript": "^5.7.3"
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b

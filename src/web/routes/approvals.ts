@@ -1,16 +1,34 @@
+<<<<<<< HEAD
 import { ApprovalRequest, ApprovalStatus, Employee } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../../db/prisma';
 import { sendDiscordAuditLog } from '../../utils/discordLogger';
+=======
+﻿import { ApprovalRequest, ApprovalStatus, Employee } from '@prisma/client';
+import { Router } from 'express';
+import { z } from 'zod';
+import { prisma } from '../../db/prisma';
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 import { isValidHttpUrl, serializePublicEmployee } from '../../utils/serializer';
 import { requireAuth, requireRoles } from '../middleware/auth';
 
 export const approvalsRouter = Router();
+<<<<<<< HEAD
 approvalsRouter.use(requireAuth);
 
 function serializeApproval(
   item: ApprovalRequest & { requester?: Employee; approver?: Employee | null }
+=======
+
+approvalsRouter.use(requireAuth);
+
+function serializeApproval(
+  item: ApprovalRequest & {
+    requester?: Employee;
+    approver?: Employee | null;
+  }
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 ) {
   return {
     id: item.id,
@@ -30,6 +48,10 @@ function serializeApproval(
   };
 }
 
+<<<<<<< HEAD
+=======
+// 내 결재 요청 목록 조회
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 approvalsRouter.get('/my', async (req, res) => {
   const list = await prisma.approvalRequest.findMany({
     where: { requesterId: req.employee!.id },
@@ -40,6 +62,10 @@ approvalsRouter.get('/my', async (req, res) => {
   res.json({ approvals: list.map(serializeApproval) });
 });
 
+<<<<<<< HEAD
+=======
+// 새 결재 요청 등록 ("결재 바랍니다")
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 const createApprovalSchema = z.object({
   category: z.string().trim().min(1).max(30),
   title: z.string().trim().min(1, '결재 제목을 입력해 주세요.').max(100),
@@ -73,6 +99,7 @@ approvalsRouter.post('/', async (req, res) => {
     include: { requester: true, approver: true },
   });
 
+<<<<<<< HEAD
   await sendDiscordAuditLog({
     source: '사내사이트',
     title: '새 결재 요청 ("결재 바랍니다")',
@@ -88,6 +115,12 @@ approvalsRouter.post('/', async (req, res) => {
   res.status(201).json({ approval: serializeApproval(created) });
 });
 
+=======
+  res.status(201).json({ approval: serializeApproval(created) });
+});
+
+// [고위직 전용] 전체 결재함 조회
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 approvalsRouter.get('/admin', requireRoles(['ADMIN', 'EXECUTIVE', 'MANAGER']), async (req, res) => {
   const statusParam = typeof req.query.status === 'string' ? req.query.status : 'ALL';
   const where =
@@ -104,9 +137,19 @@ approvalsRouter.get('/admin', requireRoles(['ADMIN', 'EXECUTIVE', 'MANAGER']), a
     prisma.approvalRequest.count({ where: { status: 'PENDING' } }),
   ]);
 
+<<<<<<< HEAD
   res.json({ pendingCount, approvals: list.map(serializeApproval) });
 });
 
+=======
+  res.json({
+    pendingCount,
+    approvals: list.map(serializeApproval),
+  });
+});
+
+// [고위직 전용] 결재 승인 / 반려 처리
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 const decideSchema = z.object({
   status: z.enum(['APPROVED', 'REJECTED']),
   reviewComment: z.string().trim().max(500).optional().default(''),
@@ -119,7 +162,12 @@ approvalsRouter.patch('/:id/decide', requireRoles(['ADMIN', 'EXECUTIVE', 'MANAGE
     return;
   }
 
+<<<<<<< HEAD
 const existing = await prisma.approvalRequest.findUnique({ where: { id: String(req.params.id) } });  if (!existing) {
+=======
+  const existing = await prisma.approvalRequest.findUnique({ where: { id: String(req.params.id) } });
+  if (!existing) {
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
     res.status(404).json({ error: '해당 결재 문서를 찾을 수 없습니다.' });
     return;
   }
@@ -135,6 +183,7 @@ const existing = await prisma.approvalRequest.findUnique({ where: { id: String(r
     include: { requester: true, approver: true },
   });
 
+<<<<<<< HEAD
   await sendDiscordAuditLog({
     source: '사내사이트',
     title: parsed.data.status === 'APPROVED' ? '전자결재 승인' : '전자결재 반려',
@@ -158,10 +207,33 @@ approvalsRouter.delete('/:id', async (req, res) => {
   }
   const isHighRank = ['ADMIN', 'EXECUTIVE', 'MANAGER'].includes(req.employee!.role);
   const isOwnerPending = existing.requesterId === req.employee!.id && existing.status === 'PENDING';
+=======
+  res.json({ approval: serializeApproval(updated) });
+});
+
+// 결재 취소/삭제 (본인의 대기 건 또는 고위직)
+approvalsRouter.delete('/:id', async (req, res) => {
+  const existing = await prisma.approvalRequest.findUnique({ where: { id: String(req.params.id) } });
+  if (!existing) {
+    res.status(404).json({ error: '해당 결재 문서를 찾을 수 없습니다.' });
+    return;
+  }
+
+  const isHighRank = ['ADMIN', 'EXECUTIVE', 'MANAGER'].includes(req.employee!.role);
+  const isOwnerPending = existing.requesterId === req.employee!.id && existing.status === 'PENDING';
+
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   if (!isHighRank && !isOwnerPending) {
     res.status(403).json({ error: '대기 중인 본인 요청 또는 고위직만 삭제할 수 있습니다.' });
     return;
   }
+<<<<<<< HEAD
   await prisma.approvalRequest.delete({ where: { id: existing.id } });
   res.json({ ok: true });
 });
+=======
+
+  await prisma.approvalRequest.delete({ where: { id: existing.id } });
+  res.json({ ok: true });
+});
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b

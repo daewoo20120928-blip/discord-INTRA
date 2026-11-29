@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../../db/prisma';
+<<<<<<< HEAD
 import { sendDiscordAuditLog } from '../../utils/discordLogger';
 import {
   isValidHttpUrl,
@@ -11,11 +12,20 @@ import { formatKstDateTime, getKstDateString, getKstMonthString, getMonthRange }
 import { requireAuth } from '../middleware/auth';
 
 export const attendanceRouter = Router();
+=======
+import { isValidHttpUrl, serializeAttendanceLog } from '../../utils/serializer';
+import { getKstDateString, getKstMonthRange } from '../../utils/time';
+import { requireAuth } from '../middleware/auth';
+
+export const attendanceRouter = Router();
+
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 attendanceRouter.use(requireAuth);
 
 attendanceRouter.get('/my', async (req, res) => {
   const employee = req.employee!;
   const today = getKstDateString();
+<<<<<<< HEAD
   const requestedMonth =
     typeof req.query.month === 'string' && /^\d{4}-\d{2}$/.test(req.query.month)
       ? req.query.month
@@ -23,10 +33,16 @@ attendanceRouter.get('/my', async (req, res) => {
   const { startDate, endDate } = getMonthRange(requestedMonth);
 
   const [openShift, todayLog, monthLogs] = await Promise.all([
+=======
+  const { startDate, endDate } = getKstMonthRange();
+
+  const [openShift, todayLog, recentLogs, monthLogs] = await Promise.all([
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
     prisma.attendanceLog.findFirst({
       where: { employeeId: employee.id, clockOutAt: null },
       orderBy: { clockInAt: 'desc' },
     }),
+<<<<<<< HEAD
     prisma.attendanceLog.findFirst({
       where: { employeeId: employee.id, workDate: today },
       orderBy: { clockInAt: 'desc' },
@@ -34,6 +50,21 @@ attendanceRouter.get('/my', async (req, res) => {
     prisma.attendanceLog.findMany({
       where: { employeeId: employee.id, workDate: { gte: startDate, lte: endDate } },
       orderBy: { clockInAt: 'desc' },
+=======
+    prisma.attendanceLog.findUnique({
+      where: { employeeId_workDate: { employeeId: employee.id, workDate: today } },
+    }),
+    prisma.attendanceLog.findMany({
+      where: { employeeId: employee.id },
+      orderBy: { clockInAt: 'desc' },
+      take: 30,
+    }),
+    prisma.attendanceLog.findMany({
+      where: {
+        employeeId: employee.id,
+        workDate: { gte: startDate, lte: endDate },
+      },
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
     }),
   ]);
 
@@ -42,11 +73,18 @@ attendanceRouter.get('/my', async (req, res) => {
 
   res.json({
     todayDate: today,
+<<<<<<< HEAD
     selectedMonth: requestedMonth,
     currentLog: activeOrToday ? serializeAttendanceLog(activeOrToday) : null,
     recentLogs: monthLogs.map((log) => serializeAttendanceLog(log)),
     monthlySummary: {
       daysCount: new Set(monthLogs.map((l) => l.workDate)).size,
+=======
+    currentLog: activeOrToday ? serializeAttendanceLog(activeOrToday) : null,
+    recentLogs: recentLogs.map((log) => serializeAttendanceLog(log)),
+    monthlySummary: {
+      daysCount: monthLogs.length,
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
       totalRevenue: monthRevenue,
     },
   });
@@ -64,6 +102,7 @@ attendanceRouter.post('/clock-in', async (req, res) => {
   }
 
   const workDate = getKstDateString();
+<<<<<<< HEAD
   // 하루 1회 출근 제한(중복 체크) 코드 제거 완료
 
   const log = await prisma.attendanceLog.create({
@@ -79,24 +118,53 @@ attendanceRouter.post('/clock-in', async (req, res) => {
       { name: '근무일', value: log.workDate, inline: true },
       { name: '출근 시각', value: formatKstDateTime(log.clockInAt), inline: true },
     ],
+=======
+  const existingToday = await prisma.attendanceLog.findUnique({
+    where: { employeeId_workDate: { employeeId: employee.id, workDate } },
+  });
+  if (existingToday) {
+    res.status(400).json({ error: `금일(${workDate})은 이미 출퇴근 기록이 존재합니다.` });
+    return;
+  }
+
+  const log = await prisma.attendanceLog.create({
+    data: {
+      employeeId: employee.id,
+      workDate,
+      clockInAt: new Date(),
+      status: 'CLOCKED_IN',
+    },
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   });
 
   res.status(201).json({ log: serializeAttendanceLog(log) });
 });
 
 const clockOutSchema = z.object({
+<<<<<<< HEAD
   streamUrl: z.string().trim().optional().nullable(),
+=======
+  streamUrl: z
+    .string()
+    .trim()
+    .min(1, '캠/방송 링크(URL)를 입력해 주세요.')
+    .refine(isValidHttpUrl, '올바른 URL(http:// 또는 https://)을 입력해 주세요.'),
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   revenue: z.coerce
     .number()
     .int('수익금은 정수 금액으로 입력해 주세요.')
     .min(0, '수익금은 0원 이상이어야 합니다.')
     .max(1_000_000_000_000, '입력 가능한 최대 금액을 초과했습니다.'),
+<<<<<<< HEAD
   memo: z.string().trim().max(500).optional().default(''),
   proofImage: z
     .string()
     .optional()
     .nullable()
     .refine((v) => !v || isValidProofImageDataUrl(v), '올바른 이미지 파일(PNG/JPG/WEBP, 3MB 이하)을 첨부해 주세요.'),
+=======
+  memo: z.string().trim().max(500, '메모는 500자 이하로 입력해 주세요.').optional().default(''),
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 });
 
 attendanceRouter.post('/clock-out', async (req, res) => {
@@ -106,12 +174,15 @@ attendanceRouter.post('/clock-out', async (req, res) => {
     return;
   }
 
+<<<<<<< HEAD
   const cleanStreamUrl = parsed.data.streamUrl?.trim() || null;
   if (cleanStreamUrl && !isValidHttpUrl(cleanStreamUrl)) {
     res.status(400).json({ error: '올바른 URL(http:// 또는 https://)을 입력해 주세요.' });
     return;
   }
 
+=======
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   const employee = req.employee!;
   const openShift = await prisma.attendanceLog.findFirst({
     where: { employeeId: employee.id, clockOutAt: null },
@@ -128,6 +199,7 @@ attendanceRouter.post('/clock-out', async (req, res) => {
     data: {
       clockOutAt: new Date(),
       status: 'CLOCKED_OUT',
+<<<<<<< HEAD
       streamUrl: cleanStreamUrl,
       revenue: BigInt(parsed.data.revenue),
       memo: parsed.data.memo || null,
@@ -169,4 +241,13 @@ attendanceRouter.get('/:id/proof', async (req, res) => {
     return;
   }
   res.json({ proofImage: log.proofImage });
+=======
+      streamUrl: parsed.data.streamUrl,
+      revenue: BigInt(parsed.data.revenue),
+      memo: parsed.data.memo || null,
+    },
+  });
+
+  res.json({ log: serializeAttendanceLog(updated) });
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 });

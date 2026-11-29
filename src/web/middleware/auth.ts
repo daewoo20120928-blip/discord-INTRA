@@ -27,7 +27,14 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     return;
   }
 
+<<<<<<< HEAD
   const employee = await prisma.employee.findUnique({ where: { id: payload.employeeId } });
+=======
+  const employee = await prisma.employee.findUnique({
+    where: { id: payload.employeeId },
+  });
+
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   if (!employee) {
     res.clearCookie(SESSION_COOKIE_NAME);
     res.status(401).json({ error: '등록된 직원 정보를 찾을 수 없습니다.' });
@@ -36,7 +43,11 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 
   if (employee.status !== 'ACTIVE') {
     res.clearCookie(SESSION_COOKIE_NAME);
+<<<<<<< HEAD
     res.status(403).json({ error: '승인 대기 중이거나 퇴직/비활성화된 계정입니다.' });
+=======
+    res.status(403).json({ error: '승인 대기 중이거나 비활성화된 계정입니다.' });
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
     return;
   }
 
@@ -56,4 +67,8 @@ export function requireRoles(roles: EmployeeRole[]) {
     }
     next();
   };
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b

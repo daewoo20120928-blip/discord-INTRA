@@ -25,6 +25,7 @@ enum AttendanceStatus {
   CLOCKED_OUT
 }
 
+<<<<<<< HEAD
 enum ApprovalStatus {
   PENDING
   APPROVED
@@ -45,6 +46,22 @@ model Employee {
   lastLoginAt        DateTime?
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
+=======
+model Employee {
+  id              String           @id @default(cuid())
+  employeeCode    String           @unique
+  discordId       String           @unique
+  discordUsername String
+  avatarUrl       String?
+  name            String
+  position        String
+  role            EmployeeRole     @default(STAFF)
+  status          EmployeeStatus   @default(PENDING)
+  authToken       String           @unique
+  lastLoginAt     DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   attendanceLogs     AttendanceLog[]
   submittedApprovals ApprovalRequest[] @relation("ApprovalRequester")
   reviewedApprovals  ApprovalRequest[] @relation("ApprovalApprover")
@@ -64,15 +81,31 @@ model AttendanceLog {
   streamUrl  String?
   revenue    BigInt           @default(0)
   memo       String?
+<<<<<<< HEAD
   proofImage String?
   createdAt  DateTime         @default(now())
   updatedAt  DateTime         @updatedAt
 
   @@index([employeeId, workDate])
+=======
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@unique([employeeId, workDate])
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   @@index([workDate])
   @@index([status])
 }
 
+<<<<<<< HEAD
+=======
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 model ApprovalRequest {
   id            String         @id @default(cuid())
   requesterId   String
@@ -93,9 +126,12 @@ model ApprovalRequest {
   @@index([status])
   @@index([requesterId])
 }
+<<<<<<< HEAD
 
 model SystemSetting {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt
 }
+=======
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b

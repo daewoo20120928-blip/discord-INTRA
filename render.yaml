@@ -28,4 +28,8 @@ services:
       - key: INITIAL_ADMIN_DISCORD_ID
         sync: false
       - key: AUTO_APPROVE_REGISTRATION
+<<<<<<< HEAD
         value: "false"
+=======
+        value: "false"
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b

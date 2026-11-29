@@ -7,7 +7,12 @@ export function generateAuthToken(): string {
 }
 
 export function generateEmployeeCode(): string {
+<<<<<<< HEAD
   return 'EMP-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+=======
+  const suffix = crypto.randomBytes(3).toString('hex').toUpperCase();
+  return `EMP-${suffix}`;
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 }
 
 export interface SessionPayload {
@@ -17,7 +22,11 @@ export interface SessionPayload {
 }
 
 export function signSessionJwt(payload: SessionPayload): string {
+<<<<<<< HEAD
   return jwt.sign(payload, env.SESSION_SECRET, { expiresIn: '1d' });
+=======
+  return jwt.sign(payload, env.SESSION_SECRET, { expiresIn: '7d' });
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 }
 
 export function verifySessionJwt(token: string): SessionPayload | null {
@@ -34,8 +43,17 @@ export function signOAuthState(state: string): string {
 
 export function verifyOAuthState(token: string): string | null {
   try {
+<<<<<<< HEAD
     return (jwt.verify(token, env.SESSION_SECRET) as { state: string }).state;
   } catch {
     return null;
   }
 }
+=======
+    const decoded = jwt.verify(token, env.SESSION_SECRET) as { state: string };
+    return decoded.state;
+  } catch {
+    return null;
+  }
+}
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b

@@ -10,4 +10,8 @@
     "restartPolicyType": "ON_FAILURE",
     "restartPolicyMaxRetries": 10
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
