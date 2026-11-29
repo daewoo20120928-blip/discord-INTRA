@@ -5,10 +5,7 @@ const state = {
   adminEmployees: [],
   adminApprovals: [],
   shiftTimerId: null,
-<<<<<<< HEAD
   proofImageDataUrl: null,
-=======
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 };
 
 const ROLE_LABELS = {
@@ -30,7 +27,6 @@ const APPROVAL_BADGES = {
   REJECTED: '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FEECEE] text-[#E11D48]">반려됨</span>',
 };
 
-<<<<<<< HEAD
 function getCurrentKstMonth() {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Seoul',
@@ -46,8 +42,6 @@ function getMonthBounds(ym) {
   return { startDate: `${y}-${mm}-01`, endDate: `${y}-${mm}-${String(lastDay).padStart(2, '0')}` };
 }
 
-=======
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
   return String(str)
@@ -97,13 +91,7 @@ function showToast(message, type = 'success') {
   el.textContent = message;
   el.className =
     'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-md rounded-2xl px-5 py-3.5 text-sm font-semibold shadow-xl ' +
-<<<<<<< HEAD
     (type === 'error' ? 'bg-[#E11D48] text-white' : 'bg-[#191F28] text-white');
-=======
-    (type === 'error'
-      ? 'bg-[#E11D48] text-white'
-      : 'bg-[#191F28] text-white');
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   el.classList.remove('hidden');
   setTimeout(() => el.classList.add('hidden'), 3200);
 }
@@ -115,7 +103,6 @@ async function apiFetch(url, options = {}) {
     ...options,
   });
   const data = await res.json().catch(() => ({}));
-<<<<<<< HEAD
   if (!res.ok) throw new Error(data.error || `요청 실패 (${res.status})`);
   return data;
 }
@@ -156,19 +143,12 @@ async function openProofViewer(logId) {
   } catch (err) {
     showToast(err.message, 'error');
   }
-=======
-  if (!res.ok) {
-    throw new Error(data.error || `요청 실패 (${res.status})`);
-  }
-  return data;
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 }
 
 function showAuthErrorIfPresent() {
   const params = new URLSearchParams(window.location.search);
   const err = params.get('authError');
   if (!err) return;
-<<<<<<< HEAD
   const messages = {
     NOT_REGISTERED: '등록된 직원이 아닙니다. 디스코드에서 /직원등록 명령어로 먼저 등록해 주세요.',
     PENDING_APPROVAL: '관리자 승인 대기 중입니다. 승인 완료 후 다시 로그인해 주세요.',
@@ -176,17 +156,6 @@ function showAuthErrorIfPresent() {
     OAUTH_FAILED: '디스코드 인증에 실패했습니다. 잠시 후 다시 시도해 주세요.',
     INVALID_STATE: '보안 검증에 실패했습니다. 다시 시도해 주세요.',
   };
-=======
-
-  const messages = {
-    NOT_REGISTERED: '등록된 직원이 아닙니다. 디스코드에서 /직원등록 명령어로 먼저 등록해 주세요.',
-    PENDING_APPROVAL: '관리자 승인 대기 중입니다. 승인 완료 후 다시 로그인해 주세요.',
-    INACTIVE: '비활성화(퇴직 처리)된 계정입니다. 관리자에게 문의해 주세요.',
-    OAUTH_FAILED: '디스코드 인증에 실패했습니다. 잠시 후 다시 시도해 주세요.',
-    INVALID_STATE: '보안 검증에 실패했습니다. 다시 시도해 주세요.',
-  };
-
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   const banner = document.getElementById('auth-error-banner');
   banner.textContent = messages[err] || '로그인에 실패했습니다.';
   banner.classList.remove('hidden');
@@ -228,7 +197,6 @@ function startShiftElapsedTimer(clockInIso) {
   state.shiftTimerId = setInterval(update, 1000);
 }
 
-<<<<<<< HEAD
 function updateUserHeader(user) {
   state.user = user;
   document.getElementById('nav-name').textContent = user.name;
@@ -258,10 +226,6 @@ async function loadWorkspace() {
   const monthInput = document.getElementById('my-month-picker');
   if (!monthInput.value) monthInput.value = getCurrentKstMonth();
   const data = await apiFetch('/api/attendance/my?month=' + encodeURIComponent(monthInput.value));
-=======
-async function loadWorkspace() {
-  const data = await apiFetch('/api/attendance/my');
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   state.currentLog = data.currentLog;
   loadMyApprovals().catch((err) => showToast(err.message, 'error'));
 
@@ -270,15 +234,7 @@ async function loadWorkspace() {
 
   const badge = document.getElementById('today-status-badge');
   const actionArea = document.getElementById('attendance-action-area');
-<<<<<<< HEAD
   if (state.shiftTimerId) { clearInterval(state.shiftTimerId); state.shiftTimerId = null; }
-=======
-
-  if (state.shiftTimerId) {
-    clearInterval(state.shiftTimerId);
-    state.shiftTimerId = null;
-  }
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 
   if (!data.currentLog) {
     badge.className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-[#F2F4F6] text-[#4E5968]';
@@ -289,11 +245,7 @@ async function loadWorkspace() {
           <p class="text-[15px] font-bold text-[#191F28]">오늘 근무를 시작해 볼까요?</p>
           <p class="text-xs text-[#6B7684] mt-1">버튼을 누르면 현재 시각으로 출근이 기록됩니다.</p>
         </div>
-<<<<<<< HEAD
         <button id="clock-in-btn" class="px-6 py-3.5 rounded-2xl bg-[#3182F6] hover:bg-[#1B64DA] text-white text-sm font-semibold shadow-sm transition shrink-0">
-=======
-        <button id="clock-in-btn" class="px-6 py-3.5 rounded-2xl bg-[#3182F6] hover:bg-[#1B64DA] active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition shrink-0">
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
           출근하기
         </button>
       </div>
@@ -308,11 +260,7 @@ async function loadWorkspace() {
           <p class="text-sm text-[#4E5968]">출근 시각 <strong class="text-[#191F28] ml-1">${escapeHtml(formatKstTime(data.currentLog.clockInAt))}</strong></p>
           <p class="text-sm text-[#4E5968]">근무 시간 <strong id="shift-elapsed-timer" class="text-[#3182F6] tabular-nums ml-1">00시간 00분 00초</strong></p>
         </div>
-<<<<<<< HEAD
         <button id="open-clockout-btn" class="px-6 py-3.5 rounded-2xl bg-[#191F28] hover:bg-[#333D4B] text-white text-sm font-semibold transition shrink-0">
-=======
-        <button id="open-clockout-btn" class="px-6 py-3.5 rounded-2xl bg-[#191F28] hover:bg-[#333D4B] active:scale-[0.99] text-white text-sm font-semibold transition shrink-0">
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
           퇴근하고 정산하기
         </button>
       </div>
@@ -320,7 +268,6 @@ async function loadWorkspace() {
     startShiftElapsedTimer(data.currentLog.clockInAt);
     document.getElementById('open-clockout-btn').addEventListener('click', openClockOutModal);
   } else {
-<<<<<<< HEAD
     badge.className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E8F3FF] text-[#1B64DA]';
     badge.textContent = `직전 퇴근 완료 · ${data.currentLog.workDate}`;
     actionArea.innerHTML = `
@@ -335,28 +282,10 @@ async function loadWorkspace() {
       </div>
     `;
     document.getElementById('clock-in-btn').addEventListener('click', handleClockIn);
-=======
-    const link = safeHref(data.currentLog.streamUrl);
-    badge.className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E8F3FF] text-[#1B64DA]';
-    badge.textContent = `퇴근 완료 · ${data.currentLog.workDate}`;
-    actionArea.innerHTML = `
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-[#4E5968]">
-        <div>출근 <strong class="text-[#191F28] ml-1">${escapeHtml(formatKstTime(data.currentLog.clockInAt))}</strong></div>
-        <div>퇴근 <strong class="text-[#191F28] ml-1">${escapeHtml(formatKstTime(data.currentLog.clockOutAt))}</strong></div>
-        <div>정산 수익금 <strong class="text-[#3182F6] ml-1">${escapeHtml(formatWon(data.currentLog.revenue))}</strong></div>
-        <div>제출 링크 ${
-          link
-            ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="text-[#3182F6] font-semibold underline ml-1">열기 ↗</a>`
-            : '-'
-        }</div>
-      </div>
-    `;
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   }
 
   const tbody = document.getElementById('my-logs-tbody');
   if (data.recentLogs.length === 0) {
-<<<<<<< HEAD
     tbody.innerHTML = '<tr><td colspan="8" class="px-6 py-10 text-center text-[#8B95A1]">선택한 월에 출퇴근 기록이 없습니다.</td></tr>';
     return;
   }
@@ -380,36 +309,6 @@ async function loadWorkspace() {
       </tr>
     `;
   }).join('');
-=======
-    tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-10 text-center text-[#8B95A1]">아직 출퇴근 기록이 없습니다.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = data.recentLogs
-    .map((log) => {
-      const link = safeHref(log.streamUrl);
-      return `
-        <tr class="hover:bg-[#F9FAFB] transition-colors">
-          <td class="px-6 py-4 font-semibold text-[#191F28]">${escapeHtml(log.workDate)}</td>
-          <td class="px-4 py-4">${
-            log.status === 'CLOCKED_IN'
-              ? '<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-[#E8FAF0] text-[#059669]">출근중</span>'
-              : '<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-[#E8F3FF] text-[#1B64DA]">퇴근완료</span>'
-          }</td>
-          <td class="px-4 py-4 text-xs text-[#4E5968] tabular-nums">${escapeHtml(formatKstTime(log.clockInAt))}</td>
-          <td class="px-4 py-4 text-xs text-[#4E5968] tabular-nums">${escapeHtml(formatKstTime(log.clockOutAt))}</td>
-          <td class="px-4 py-4 text-xs">${
-            link
-              ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="text-[#3182F6] font-medium hover:underline">링크 이동 ↗</a>`
-              : '<span class="text-[#B0B8C1]">-</span>'
-          }</td>
-          <td class="px-4 py-4 text-right font-bold text-[#191F28] tabular-nums">${escapeHtml(formatWon(log.revenue))}</td>
-          <td class="px-6 py-4 text-xs text-[#6B7684] max-w-xs truncate">${escapeHtml(log.memo || '-')}</td>
-        </tr>
-      `;
-    })
-    .join('');
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 }
 
 async function handleClockIn() {
@@ -423,37 +322,24 @@ async function handleClockIn() {
 }
 
 function openClockOutModal() {
-<<<<<<< HEAD
   state.proofImageDataUrl = null;
   document.getElementById('clockout-now-preview').textContent = formatKstTime(new Date().toISOString());
   document.getElementById('clockout-revenue').value = '';
   document.getElementById('clockout-revenue-preview').textContent = '0원';
   document.getElementById('clockout-proof-file').value = '';
   document.getElementById('clockout-proof-preview-wrap').classList.add('hidden');
-=======
-  document.getElementById('clockout-now-preview').textContent = formatKstTime(new Date().toISOString());
-  document.getElementById('clockout-url').value = '';
-  document.getElementById('clockout-revenue').value = '';
-  document.getElementById('clockout-revenue-preview').textContent = '0원';
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   document.getElementById('clockout-memo').value = '';
   document.getElementById('clockout-modal').classList.remove('hidden');
 }
 
 function getAdminQueryString() {
   const params = new URLSearchParams();
-<<<<<<< HEAD
   const month = document.getElementById('admin-month-picker').value;
-=======
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   const startDate = document.getElementById('filter-start').value;
   const endDate = document.getElementById('filter-end').value;
   const search = document.getElementById('filter-search').value.trim();
   const status = document.getElementById('filter-status').value;
-<<<<<<< HEAD
   if (month) params.set('month', month);
-=======
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   if (startDate) params.set('startDate', startDate);
   if (endDate) params.set('endDate', endDate);
   if (search) params.set('search', search);
@@ -462,7 +348,6 @@ function getAdminQueryString() {
 }
 
 async function loadAdminDashboard() {
-<<<<<<< HEAD
   const monthPicker = document.getElementById('admin-month-picker');
   if (!monthPicker.value) {
     monthPicker.value = getCurrentKstMonth();
@@ -471,31 +356,18 @@ async function loadAdminDashboard() {
     document.getElementById('filter-end').value = bounds.endDate;
   }
 
-=======
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   const qs = getAdminQueryString();
   const [dashData, empData] = await Promise.all([
     apiFetch(`/api/admin/dashboard?${qs}`),
     apiFetch('/api/admin/employees'),
   ]);
 
-<<<<<<< HEAD
-=======
-  if (!document.getElementById('filter-start').value) {
-    document.getElementById('filter-start').value = dashData.range.startDate;
-  }
-  if (!document.getElementById('filter-end').value) {
-    document.getElementById('filter-end').value = dashData.range.endDate;
-  }
-
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   document.getElementById('kpi-total-logs').textContent = `${dashData.summary.totalLogs}건`;
   document.getElementById('kpi-working-now').textContent = `${dashData.summary.currentlyWorkingCount}명`;
   document.getElementById('kpi-total-revenue').textContent = formatWon(dashData.summary.totalRevenue);
   document.getElementById('kpi-pending-employees').textContent = `${dashData.summary.pendingEmployeesCount}명`;
 
   const statsBody = document.getElementById('admin-stats-tbody');
-<<<<<<< HEAD
   statsBody.innerHTML = dashData.employeeStats.length === 0
     ? '<tr><td colspan="6" class="px-6 py-8 text-center text-[#8B95A1]">조회된 통계가 없습니다.</td></tr>'
     : dashData.employeeStats.map((row, idx) => `
@@ -540,68 +412,10 @@ async function loadAdminDashboard() {
         </tr>
       `;
     }).join('');
-=======
-  statsBody.innerHTML =
-    dashData.employeeStats.length === 0
-      ? '<tr><td colspan="6" class="px-6 py-8 text-center text-[#8B95A1]">조회된 통계가 없습니다.</td></tr>'
-      : dashData.employeeStats
-          .map(
-            (row, idx) => `
-          <tr class="hover:bg-[#F9FAFB] transition-colors">
-            <td class="px-6 py-4 font-bold text-[#3182F6]">${idx + 1}</td>
-            <td class="px-4 py-4 font-semibold text-[#191F28]">${escapeHtml(row.name)} <span class="text-xs font-normal text-[#8B95A1]">(${escapeHtml(row.employeeCode)})</span></td>
-            <td class="px-4 py-4 text-[#4E5968]">${escapeHtml(row.position)}</td>
-            <td class="px-4 py-4 text-right text-[#4E5968] tabular-nums">${row.attendanceCount}회 (${row.completedCount}완료)</td>
-            <td class="px-4 py-4 text-right text-[#4E5968] tabular-nums">${escapeHtml(formatDuration(row.totalWorkMinutes))}</td>
-            <td class="px-6 py-4 text-right font-bold text-[#191F28] tabular-nums">${escapeHtml(formatWon(row.totalRevenue))}</td>
-          </tr>
-        `
-          )
-          .join('');
-
-  state.adminLogs = dashData.logs;
-  const logsBody = document.getElementById('admin-logs-tbody');
-  logsBody.innerHTML =
-    dashData.logs.length === 0
-      ? '<tr><td colspan="8" class="px-6 py-8 text-center text-[#8B95A1]">조회된 내역이 없습니다.</td></tr>'
-      : dashData.logs
-          .map((log) => {
-            const link = safeHref(log.streamUrl);
-            const empName = log.employee ? `${log.employee.name} (${log.employee.position})` : '-';
-            return `
-              <tr class="hover:bg-[#F9FAFB] transition-colors">
-                <td class="px-6 py-4 font-semibold text-[#191F28]">${escapeHtml(log.workDate)}</td>
-                <td class="px-4 py-4 text-[#333D4B]">${escapeHtml(empName)}</td>
-                <td class="px-4 py-4">${
-                  log.status === 'CLOCKED_IN'
-                    ? '<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-[#E8FAF0] text-[#059669]">출근중</span>'
-                    : '<span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold bg-[#E8F3FF] text-[#1B64DA]">퇴근완료</span>'
-                }</td>
-                <td class="px-4 py-4 text-xs text-[#6B7684] tabular-nums space-y-0.5">
-                  <div>출 ${escapeHtml(formatKstTime(log.clockInAt))}</div>
-                  <div>퇴 ${escapeHtml(formatKstTime(log.clockOutAt))}</div>
-                </td>
-                <td class="px-4 py-4 text-xs">${
-                  link
-                    ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="text-[#3182F6] font-medium hover:underline">링크 열기 ↗</a>`
-                    : '<span class="text-[#B0B8C1]">-</span>'
-                }</td>
-                <td class="px-4 py-4 text-right font-bold text-[#191F28] tabular-nums">${escapeHtml(formatWon(log.revenue))}</td>
-                <td class="px-4 py-4 text-xs text-[#6B7684] max-w-[160px] truncate" title="${escapeHtml(log.memo || '')}">${escapeHtml(log.memo || '-')}</td>
-                <td class="px-6 py-4 text-center space-x-1 whitespace-nowrap">
-                  <button data-edit-log="${escapeHtml(log.id)}" class="px-2.5 py-1 rounded-lg bg-[#F2F4F6] hover:bg-[#E5E8EB] text-xs font-medium text-[#333D4B]">수정</button>
-                  <button data-del-log="${escapeHtml(log.id)}" class="px-2.5 py-1 rounded-lg bg-[#FEECEE] hover:bg-[#FDD8DC] text-xs font-medium text-[#E11D48]">삭제</button>
-                </td>
-              </tr>
-            `;
-          })
-          .join('');
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 
   state.adminEmployees = empData.employees;
   loadAdminApprovals().catch((err) => showToast(err.message, 'error'));
 
-<<<<<<< HEAD
   const canPromote = ['ADMIN', 'EXECUTIVE'].includes(state.user?.role);
   const empBody = document.getElementById('admin-employees-tbody');
   empBody.innerHTML = empData.employees.map((emp) => `
@@ -626,40 +440,6 @@ async function loadAdminDashboard() {
       </td>
     </tr>
   `).join('');
-=======
-  const empBody = document.getElementById('admin-employees-tbody');
-  empBody.innerHTML = empData.employees
-    .map(
-      (emp) => `
-      <tr class="hover:bg-[#F9FAFB] transition-colors">
-        <td class="px-6 py-4 font-mono text-xs text-[#6B7684]">${escapeHtml(emp.employeeCode)}</td>
-        <td class="px-4 py-4 font-semibold text-[#191F28]">${escapeHtml(emp.name)} <span class="text-xs font-normal text-[#8B95A1]">(${escapeHtml(emp.position)})</span></td>
-        <td class="px-4 py-4 text-xs text-[#4E5968]">@${escapeHtml(emp.discordUsername)}<br><span class="text-[#8B95A1]">${escapeHtml(emp.discordId)}</span></td>
-        <td class="px-4 py-4 text-xs font-semibold text-[#333D4B]">${escapeHtml(ROLE_LABELS[emp.role] || emp.role)}</td>
-        <td class="px-4 py-4">${STATUS_BADGES[emp.status] || escapeHtml(emp.status)}</td>
-        <td class="px-4 py-4 font-mono text-[11px] text-[#8B95A1]">
-          <span>${escapeHtml(emp.authToken.slice(0, 8))}...</span>
-          <button data-copy-token="${escapeHtml(emp.authToken)}" class="ml-1.5 px-2 py-0.5 rounded-md bg-[#E8F3FF] hover:bg-[#D0E6FF] text-[11px] font-sans font-semibold text-[#1B64DA]">복사</button>
-        </td>
-        <td class="px-6 py-4 text-center space-x-1 whitespace-nowrap">
-          ${
-            emp.status === 'PENDING'
-              ? `<button data-quick-approve="${escapeHtml(emp.id)}" class="px-2.5 py-1 rounded-lg bg-[#E8FAF0] hover:bg-[#D1F5E0] text-xs font-semibold text-[#059669]">승인</button>`
-              : ''
-          }
-          ${
-            emp.status === 'INACTIVE'
-              ? `<button data-quick-approve="${escapeHtml(emp.id)}" class="px-2.5 py-1 rounded-lg bg-[#E8FAF0] hover:bg-[#D1F5E0] text-xs font-semibold text-[#059669]">복직</button>`
-              : `<button data-retire-emp="${escapeHtml(emp.id)}" class="px-2.5 py-1 rounded-lg bg-[#FFF5E6] hover:bg-[#FFE8C2] text-xs font-semibold text-[#D97706]">퇴직처리</button>`
-          }
-          <button data-edit-emp="${escapeHtml(emp.id)}" class="px-2.5 py-1 rounded-lg bg-[#F2F4F6] hover:bg-[#E5E8EB] text-xs font-medium text-[#333D4B]">관리</button>
-          <button data-del-emp="${escapeHtml(emp.id)}" class="px-2.5 py-1 rounded-lg bg-[#FEECEE] hover:bg-[#FDD8DC] text-xs font-medium text-[#E11D48]">삭제</button>
-        </td>
-      </tr>
-    `
-    )
-    .join('');
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 }
 
 async function loadMyApprovals() {
@@ -670,7 +450,6 @@ async function loadMyApprovals() {
     tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-[#8B95A1]">올린 결재 요청이 없습니다.</td></tr>';
     return;
   }
-<<<<<<< HEAD
   tbody.innerHTML = data.approvals.map((ap) => {
     const link = safeHref(ap.referenceUrl);
     const approverText = ap.approver ? `${escapeHtml(ap.approver.name)} (${escapeHtml(ap.reviewComment || '의견 없음')})` : '-';
@@ -696,41 +475,6 @@ async function loadAdminApprovals() {
   const status = document.getElementById('admin-approval-filter')?.value || 'ALL';
   const data = await apiFetch('/api/approvals/admin?status=' + encodeURIComponent(status));
   state.adminApprovals = data.approvals;
-=======
-  tbody.innerHTML = data.approvals
-    .map((ap) => {
-      const link = safeHref(ap.referenceUrl);
-      const approverText = ap.approver
-        ? `${escapeHtml(ap.approver.name)} (${escapeHtml(ap.reviewComment || '의견 없음')})`
-        : '-';
-      return `
-        <tr class="hover:bg-[#F9FAFB] transition-colors">
-          <td class="px-6 py-4 text-xs text-[#6B7684] tabular-nums">${escapeHtml(formatKstTime(ap.createdAt))}</td>
-          <td class="px-4 py-4 text-xs font-medium text-[#4E5968]">${escapeHtml(ap.category)}</td>
-          <td class="px-4 py-4">
-            <div class="font-semibold text-[#191F28]">${escapeHtml(ap.title)}</div>
-            <div class="text-xs text-[#6B7684] mt-0.5 whitespace-pre-wrap">${escapeHtml(ap.content)}</div>
-            ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="text-xs text-[#3182F6] font-medium hover:underline mt-1 inline-block">참고 링크 ↗</a>` : ''}
-          </td>
-          <td class="px-4 py-4 text-right font-bold text-[#191F28] tabular-nums">${ap.amount > 0 ? escapeHtml(formatWon(ap.amount)) : '-'}</td>
-          <td class="px-4 py-4">${APPROVAL_BADGES[ap.status] || escapeHtml(ap.status)}</td>
-          <td class="px-4 py-4 text-xs text-[#6B7684]">${approverText}</td>
-          <td class="px-6 py-4 text-center">
-            ${ap.status === 'PENDING' ? `<button data-cancel-ap="${escapeHtml(ap.id)}" class="px-2.5 py-1 rounded-lg bg-[#F2F4F6] hover:bg-[#E5E8EB] text-xs font-medium text-[#4E5968]">취소</button>` : '-'}
-          </td>
-        </tr>
-      `;
-    })
-    .join('');
-}
-
-async function loadAdminApprovals() {
-  const filterEl = document.getElementById('admin-approval-filter');
-  const status = filterEl ? filterEl.value : 'ALL';
-  const data = await apiFetch('/api/approvals/admin?status=' + encodeURIComponent(status));
-  state.adminApprovals = data.approvals;
-
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   const badge = document.getElementById('admin-approval-pending-badge');
   if (badge) badge.textContent = `대기 ${data.pendingCount}건`;
 
@@ -740,7 +484,6 @@ async function loadAdminApprovals() {
     tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-[#8B95A1]">접수된 결재 문서가 없습니다.</td></tr>';
     return;
   }
-<<<<<<< HEAD
   tbody.innerHTML = data.approvals.map((ap) => {
     const link = safeHref(ap.referenceUrl);
     const reqName = ap.requester ? `${ap.requester.name} (${ap.requester.position})` : '-';
@@ -768,48 +511,12 @@ async function loadAdminApprovals() {
 
 async function switchTab(tabName) {
   await syncCurrentUser();
-=======
-  tbody.innerHTML = data.approvals
-    .map((ap) => {
-      const link = safeHref(ap.referenceUrl);
-      const reqName = ap.requester ? `${ap.requester.name} (${ap.requester.position})` : '-';
-      return `
-        <tr class="hover:bg-[#F9FAFB] transition-colors">
-          <td class="px-6 py-4 text-xs text-[#6B7684] tabular-nums">${escapeHtml(formatKstTime(ap.createdAt))}</td>
-          <td class="px-4 py-4 font-semibold text-[#191F28]">${escapeHtml(reqName)}</td>
-          <td class="px-4 py-4 text-xs font-medium text-[#4E5968]">${escapeHtml(ap.category)}</td>
-          <td class="px-4 py-4">
-            <div class="font-semibold text-[#191F28]">${escapeHtml(ap.title)}</div>
-            <div class="text-xs text-[#6B7684] mt-0.5 whitespace-pre-wrap">${escapeHtml(ap.content)}</div>
-            ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="text-xs text-[#3182F6] font-medium hover:underline mt-1 inline-block">참고 링크 ↗</a>` : ''}
-            ${ap.reviewComment ? `<div class="text-xs text-[#1B64DA] bg-[#E8F3FF] px-2.5 py-1 rounded-lg mt-1.5 inline-block">결재 의견: ${escapeHtml(ap.reviewComment)}</div>` : ''}
-          </td>
-          <td class="px-4 py-4 text-right font-bold text-[#191F28] tabular-nums">${ap.amount > 0 ? escapeHtml(formatWon(ap.amount)) : '-'}</td>
-          <td class="px-4 py-4">${APPROVAL_BADGES[ap.status] || escapeHtml(ap.status)}</td>
-          <td class="px-6 py-4 text-center space-x-1 whitespace-nowrap">
-            <button data-decide-ap="${escapeHtml(ap.id)}" class="px-3 py-1.5 rounded-lg bg-[#3182F6] hover:bg-[#1B64DA] text-xs font-semibold text-white">결재하기</button>
-            <button data-del-ap="${escapeHtml(ap.id)}" class="px-2.5 py-1.5 rounded-lg bg-[#FEECEE] hover:bg-[#FDD8DC] text-xs font-medium text-[#E11D48]">삭제</button>
-          </td>
-        </tr>
-      `;
-    })
-    .join('');
-}
-
-function switchTab(tabName) {
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     const active = btn.dataset.tab === tabName;
     btn.className =
       'tab-btn px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition ' +
       (active ? 'bg-white text-[#191F28] shadow-sm' : 'text-[#6B7684] hover:text-[#191F28]') +
-<<<<<<< HEAD
       (btn.id === 'admin-tab-btn' && !['ADMIN', 'EXECUTIVE', 'MANAGER'].includes(state.user?.role) ? ' hidden' : '');
-=======
-      (btn.id === 'admin-tab-btn' && !['ADMIN', 'EXECUTIVE', 'MANAGER'].includes(state.user?.role)
-        ? ' hidden'
-        : '');
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   });
 
   document.getElementById('tab-workspace').classList.toggle('hidden', tabName !== 'workspace');
@@ -823,45 +530,21 @@ function switchTab(tabName) {
 }
 
 function renderAuthenticatedApp(user) {
-<<<<<<< HEAD
+  sessionStorage.removeItem('intranet_oauth_pending');
   sessionStorage.setItem('intranet_tab_active', '1');
   sessionStorage.removeItem('intranet_last_hide_at');
   document.getElementById('loading-view').classList.add('hidden');
   document.getElementById('login-view').classList.add('hidden');
   document.getElementById('app-view').classList.remove('hidden');
   updateUserHeader(user);
-=======
-  state.user = user;
-  document.getElementById('loading-view').classList.add('hidden');
-  document.getElementById('login-view').classList.add('hidden');
-  document.getElementById('app-view').classList.remove('hidden');
-
-  document.getElementById('nav-name').textContent = user.name;
-  document.getElementById('nav-role-badge').textContent = ROLE_LABELS[user.role] || user.role;
-  document.getElementById('nav-meta').textContent = `${user.position} · ${user.employeeCode}`;
-
-  const avatar = document.getElementById('nav-avatar');
-  if (user.avatarUrl) {
-    avatar.src = user.avatarUrl;
-    avatar.classList.remove('hidden');
-  } else {
-    avatar.classList.add('hidden');
-  }
-
-  const isAdmin = ['ADMIN', 'EXECUTIVE', 'MANAGER'].includes(user.role);
-  document.getElementById('admin-tab-btn').classList.toggle('hidden', !isAdmin);
-
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   switchTab('workspace');
 }
 
 function renderLoginView() {
   state.user = null;
-<<<<<<< HEAD
   sessionStorage.removeItem('intranet_tab_active');
   sessionStorage.removeItem('intranet_last_hide_at');
-=======
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
+  sessionStorage.removeItem('intranet_oauth_pending');
   document.getElementById('loading-view').classList.add('hidden');
   document.getElementById('app-view').classList.add('hidden');
   document.getElementById('login-view').classList.remove('hidden');
@@ -869,6 +552,14 @@ function renderLoginView() {
 }
 
 function bindEvents() {
+  document.addEventListener('click', (e) => {
+    const discordAuthTrigger = e.target.closest('a[href*="/auth/discord"], button[data-discord-login]');
+    if (discordAuthTrigger) {
+      sessionStorage.setItem('intranet_oauth_pending', '1');
+      sessionStorage.removeItem('intranet_last_hide_at');
+    }
+  });
+
   document.getElementById('toggle-token-login').addEventListener('click', () => {
     document.getElementById('token-login-form').classList.toggle('hidden');
   });
@@ -897,7 +588,6 @@ function bindEvents() {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-<<<<<<< HEAD
   document.getElementById('my-month-picker').addEventListener('change', () => {
     loadWorkspace().catch((err) => showToast(err.message, 'error'));
   });
@@ -914,11 +604,6 @@ function bindEvents() {
   document.getElementById('close-proof-modal').addEventListener('click', () => {
     document.getElementById('proof-view-modal').classList.add('hidden');
   });
-=======
-  document.getElementById('refresh-my-btn').addEventListener('click', () => {
-    loadWorkspace().catch((err) => showToast(err.message, 'error'));
-  });
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 
   const closeClockOut = () => document.getElementById('clockout-modal').classList.add('hidden');
   document.getElementById('close-clockout-modal').addEventListener('click', closeClockOut);
@@ -931,17 +616,11 @@ function bindEvents() {
   revInput.addEventListener('input', updateRevPreview);
   document.querySelectorAll('.quick-rev-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-<<<<<<< HEAD
       revInput.value = String(Number(revInput.value || 0) + Number(btn.dataset.addRev));
-=======
-      const cur = Number(revInput.value || 0);
-      revInput.value = String(cur + Number(btn.dataset.addRev));
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
       updateRevPreview();
     });
   });
 
-<<<<<<< HEAD
   document.getElementById('clockout-proof-file').addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -961,23 +640,15 @@ function bindEvents() {
     document.getElementById('clockout-proof-preview-wrap').classList.add('hidden');
   });
 
-=======
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   document.getElementById('clockout-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
       await apiFetch('/api/attendance/clock-out', {
         method: 'POST',
         body: JSON.stringify({
-<<<<<<< HEAD
           revenue: Number(document.getElementById('clockout-revenue').value),
           memo: document.getElementById('clockout-memo').value.trim(),
           proofImage: state.proofImageDataUrl,
-=======
-          streamUrl: document.getElementById('clockout-url').value.trim(),
-          revenue: Number(document.getElementById('clockout-revenue').value),
-          memo: document.getElementById('clockout-memo').value.trim(),
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
         }),
       });
       closeClockOut();
@@ -988,7 +659,6 @@ function bindEvents() {
     }
   });
 
-<<<<<<< HEAD
   // 연-월 선택 시 자동 조회
   document.getElementById('admin-month-picker').addEventListener('change', (e) => {
     const ym = e.target.value;
@@ -1000,8 +670,6 @@ function bindEvents() {
     }
   });
 
-=======
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   document.getElementById('admin-filter-form').addEventListener('submit', (e) => {
     e.preventDefault();
     loadAdminDashboard().catch((err) => showToast(err.message, 'error'));
@@ -1012,18 +680,12 @@ function bindEvents() {
   });
 
   document.getElementById('admin-logs-tbody').addEventListener('click', async (e) => {
-<<<<<<< HEAD
     const viewProofId = e.target.dataset.viewProof;
     const editId = e.target.dataset.editLog;
     const delId = e.target.dataset.delLog;
 
     if (viewProofId) { openProofViewer(viewProofId); return; }
 
-=======
-    const editId = e.target.dataset.editLog;
-    const delId = e.target.dataset.delLog;
-
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
     if (editId) {
       const target = state.adminLogs.find((l) => l.id === editId);
       if (!target) return;
@@ -1074,10 +736,7 @@ function bindEvents() {
 
   document.getElementById('admin-employees-tbody').addEventListener('click', async (e) => {
     const approveId = e.target.dataset.quickApprove;
-<<<<<<< HEAD
     const promoteId = e.target.dataset.promoteEmp;
-=======
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
     const editEmpId = e.target.dataset.editEmp;
     const retireId = e.target.dataset.retireEmp;
     const delEmpId = e.target.dataset.delEmp;
@@ -1088,7 +747,6 @@ function bindEvents() {
       showToast('인증 토큰을 복사했어요.');
     }
 
-<<<<<<< HEAD
     if (promoteId) {
       const emp = state.adminEmployees.find((item) => item.id === promoteId);
       if (!emp) return;
@@ -1099,8 +757,6 @@ function bindEvents() {
       document.getElementById('promote-emp-modal').classList.remove('hidden');
     }
 
-=======
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
     if (approveId) {
       try {
         await apiFetch(`/api/admin/employees/${approveId}`, {
@@ -1115,11 +771,7 @@ function bindEvents() {
     }
 
     if (retireId) {
-<<<<<<< HEAD
       if (!confirm('정말 퇴직 처리할까요?')) return;
-=======
-      if (!confirm('정말 퇴직 처리할까요? (로그인이 차단되며 기존 정산 기록은 보존됩니다)')) return;
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
       try {
         await apiFetch(`/api/admin/employees/${retireId}`, {
           method: 'PATCH',
@@ -1133,11 +785,7 @@ function bindEvents() {
     }
 
     if (delEmpId) {
-<<<<<<< HEAD
       if (!confirm('직원을 완전히 삭제할까요?')) return;
-=======
-      if (!confirm('직원을 완전히 삭제할까요? (출퇴근 기록도 함께 삭제됩니다)')) return;
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
       try {
         await apiFetch(`/api/admin/employees/${delEmpId}`, { method: 'DELETE' });
         showToast('직원을 삭제했어요.');
@@ -1160,7 +808,6 @@ function bindEvents() {
     }
   });
 
-<<<<<<< HEAD
   document.getElementById('close-promote-modal').addEventListener('click', () => {
     document.getElementById('promote-emp-modal').classList.add('hidden');
   });
@@ -1184,8 +831,6 @@ function bindEvents() {
     }
   });
 
-=======
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   document.getElementById('close-edit-emp-modal').addEventListener('click', () => {
     document.getElementById('edit-emp-modal').classList.add('hidden');
   });
@@ -1206,10 +851,7 @@ function bindEvents() {
       });
       document.getElementById('edit-emp-modal').classList.add('hidden');
       showToast('직원 정보를 저장했어요.');
-<<<<<<< HEAD
       await syncCurrentUser();
-=======
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
       await loadAdminDashboard();
     } catch (err) {
       showToast(err.message, 'error');
@@ -1231,11 +873,7 @@ function bindEvents() {
         body: JSON.stringify({
           discordId: document.getElementById('add-emp-discord-id').value.trim(),
           name: document.getElementById('add-emp-name').value.trim(),
-<<<<<<< HEAD
           position: document.getElementById('add-emp-position').value,
-=======
-          position: document.getElementById('add-emp-position').value.trim(),
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
           role: document.getElementById('add-emp-role').value,
         }),
       });
@@ -1347,28 +985,31 @@ function bindApprovalEvents() {
   document.getElementById('reject-approval-btn')?.addEventListener('click', () => submitDecision('REJECTED'));
 }
 
-<<<<<<< HEAD
 // 사이트를 나갔다 들어오면 자동 로그아웃 (F5 새로고침은 유지)
 window.addEventListener('pagehide', () => {
+  if (sessionStorage.getItem('intranet_oauth_pending') === '1') return;
   if (sessionStorage.getItem('intranet_tab_active')) {
     sessionStorage.setItem('intranet_last_hide_at', String(Date.now()));
   }
 });
 
-=======
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
 async function init() {
   startLiveClock();
   bindEvents();
   bindApprovalEvents();
 
-<<<<<<< HEAD
   const params = new URLSearchParams(window.location.search);
   const justLoggedIn = params.get('loggedIn') === '1';
-  if (justLoggedIn) {
+  const hasOAuthCode = params.has('code');
+  const oauthPending = sessionStorage.getItem('intranet_oauth_pending') === '1';
+
+  if (justLoggedIn || oauthPending || hasOAuthCode) {
+    sessionStorage.removeItem('intranet_oauth_pending');
     sessionStorage.setItem('intranet_tab_active', '1');
     sessionStorage.removeItem('intranet_last_hide_at');
-    window.history.replaceState({}, '', '/');
+    if (justLoggedIn) {
+      window.history.replaceState({}, '', '/');
+    }
   } else {
     const navType = performance.getEntriesByType('navigation')[0]?.type;
     const tabAlive = sessionStorage.getItem('intranet_tab_active') === '1';
@@ -1382,13 +1023,20 @@ async function init() {
     }
   }
 
-=======
->>>>>>> 6f1a398b6fceb6162e4c5a20b153ed70c3259b9b
   try {
     const data = await apiFetch('/api/auth/me');
+    if (hasOAuthCode) {
+      window.history.replaceState({}, '', '/');
+    }
     renderAuthenticatedApp(data.employee);
   } catch {
     renderLoginView();
+    if (hasOAuthCode) {
+      const banner = document.getElementById('auth-error-banner');
+      banner.textContent = '디스코드에서 루트(/)로 돌아왔지만 세션이 생성되지 않았습니다. 서버와 Discord Developer Portal의 Redirect URI가 콜백 경로(/auth/discord/callback 등)로 설정되어 있는지 확인해 주세요.';
+      banner.classList.remove('hidden');
+      window.history.replaceState({}, '', '/');
+    }
   }
 }
 
